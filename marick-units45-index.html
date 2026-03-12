@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marick — Units 4 & 5</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1117;--surface:#171b26;--surface2:#1e2433;--border:#2a3045;--accent:#5b8def;--accent2:#7c5cbf;--green:#3ecf8e;--yellow:#f5c542;--red:#e05252;--text:#e8ecf4;--muted:#8892a8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.7;min-height:100vh;padding:0 0 60px;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:18px 32px;}
+header h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent);}
+header p{color:var(--muted);font-size:13px;margin-top:4px;}
+.hero{max-width:700px;margin:36px auto 0;padding:0 32px;}
+.hero-note{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:32px;font-size:13px;color:#c5cdde;line-height:1.8;}
+.hero-note strong{color:var(--text);font-family:'Syne',sans-serif;}
+.parts-grid{display:grid;gap:16px;}
+.part-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 26px;display:flex;align-items:center;gap:20px;transition:border-color .2s;}
+.part-card:hover{border-color:var(--accent);}
+.part-num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;width:48px;text-align:center;flex-shrink:0;}
+.part-info{flex:1;}
+.part-info h2{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.part-info p{font-size:12px;color:var(--muted);line-height:1.5;}
+.part-status{display:inline-block;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-top:8px;}
+.status-pending{background:rgba(136,146,168,.12);color:var(--muted);border:1px solid rgba(136,146,168,.2);}
+.status-started{background:rgba(245,197,66,.1);color:var(--yellow);border:1px solid rgba(245,197,66,.25);}
+.status-done{background:rgba(62,207,142,.1);color:var(--green);border:1px solid rgba(62,207,142,.25);}
+.part-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:8px;background:var(--accent);color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-decoration:none;transition:all .18s;border:none;cursor:pointer;}
+.part-btn:hover{background:#4a7de0;transform:translateY(-1px);}
+.part-btn.done{background:var(--surface2);color:var(--green);border:1px solid rgba(62,207,142,.3);}
+.dots{display:flex;gap:5px;margin-top:10px;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--border);}
+.dot.filled{background:var(--accent);}
+.dot.done{background:var(--green);}
+</style>
+</head>
+<body>
+<header>
+  <h1>Units 4 & 5 — Virgil</h1>
+  <p>Game Development · Marick Bowen</p>
+</header>
+<div class="hero">
+  <div class="hero-note">
+    <strong>Hey — if you've already done some of this, just open whichever part you're on and hit Next until you find your spot.</strong><br>
+    Each part picks up where the last one left off. Unit exams are the priority. Everything else is gravy — and it'll be clearly labeled when you get there.
+  </div>
+  <div class="parts-grid">
+    <div class="part-card">
+      <div class="part-num" style="color:var(--green)">A</div>
+      <div class="part-info">
+        <h2>Unit 3 tail + Unit 4 Intro</h2>
+        <p>PC Cleaning video · Shoutcasting videos · Esports careers reading · Shoutcasting lesson & quiz · Team effort reading</p>
+        <div class="dots" id="dots-a"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        <div class="part-status status-pending" id="status-a">Not started</div>
+      </div>
+      <a href="marick-units45-a.html" class="part-btn" id="btn-a">Start →</a>
+    </div>
+    <div class="part-card">
+      <div class="part-num" style="color:var(--accent)">B</div>
+      <div class="part-info">
+        <h2>Unit 4 Exam</h2>
+        <p>Career discussion · Scholarships reading · Unit 4 exam · Gravy: college programs + Tuckman teambuilding</p>
+        <div class="dots" id="dots-b"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        <div class="part-status status-pending" id="status-b">Not started</div>
+      </div>
+      <a href="marick-units45-b.html" class="part-btn" id="btn-b">Start →</a>
+    </div>
+    <div class="part-card">
+      <div class="part-num" style="color:#a87de8">C</div>
+      <div class="part-info">
+        <h2>Unit 5 — Copyright & Trademark</h2>
+        <p>Full reading in sections · Easy check-in questions · Copyright + Trademark videos</p>
+        <div class="dots" id="dots-c"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        <div class="part-status status-pending" id="status-c">Not started</div>
+      </div>
+      <a href="marick-units45-c.html" class="part-btn" id="btn-c">Start →</a>
+    </div>
+    <div class="part-card">
+      <div class="part-num" style="color:var(--yellow)">D</div>
+      <div class="part-info">
+        <h2>Unit 5 Exam + Close</h2>
+        <p>Growth mindset · Game economics · Unit 5 exam · Gravy assignments · Closing</p>
+        <div class="dots" id="dots-d"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        <div class="part-status status-pending" id="status-d">Not started</div>
+      </div>
+      <a href="marick-units45-d.html" class="part-btn" id="btn-d">Start →</a>
+    </div>
+  </div>
+</div>
+<script>
+const DB="https://high-desert-socrates-default-rtdb.firebaseio.com/students/marick/game-dev/units45/meta.json";
+fetch(DB).then(r=>r.json()).then(data=>{
+  if(!data) return;
+  ['a','b','c','d'].forEach(p=>{
+    const done = data[`part${p.toUpperCase()}_complete`];
+    const started = data[`part${p.toUpperCase()}_started`];
+    const s = document.getElementById('status-'+p);
+    const btn = document.getElementById('btn-'+p);
+    const dots = document.getElementById('dots-'+p);
+    if(done){
+      s.textContent='Complete ✓'; s.className='part-status status-done';
+      dots.querySelectorAll('.dot').forEach(d=>d.classList.add('done'));
+      btn.textContent='Review'; btn.className='part-btn done';
+    } else if(started){
+      s.textContent='In progress'; s.className='part-status status-started';
+      dots.querySelectorAll('.dot')[0].classList.add('filled');
+      btn.textContent='Continue →';
+    }
+  });
+}).catch(()=>{});
+</script>
+</body>
+</html>

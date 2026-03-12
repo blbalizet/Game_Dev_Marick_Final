@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marick — Units 4&5 Part D</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1117;--surface:#171b26;--surface2:#1e2433;--border:#2a3045;--accent:#5b8def;--accent2:#7c5cbf;--green:#3ecf8e;--yellow:#f5c542;--red:#e05252;--text:#e8ecf4;--muted:#8892a8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.75;min-height:100vh;}
+#topbar{position:fixed;top:0;left:0;right:0;height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;}
+#topbar .brand{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:var(--yellow);}
+#progress-text{font-size:12px;color:var(--muted);}
+#progress-bar-wrap{position:fixed;top:52px;left:0;right:0;height:3px;background:var(--border);z-index:99;}
+#progress-bar{height:3px;background:linear-gradient(90deg,var(--yellow),var(--green));width:0%;transition:width .4s ease;}
+main{padding-top:80px;padding-bottom:140px;display:flex;justify-content:center;}
+.card{display:none;width:100%;max-width:620px;padding:0 32px;animation:fadeIn .3s ease;}
+.card.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.card-inner{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;}
+.chip{display:inline-block;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:16px;}
+.chip-u5{background:rgba(245,197,66,.12);color:var(--yellow);border:1px solid rgba(245,197,66,.25);}
+.chip-exam{background:rgba(124,92,191,.12);color:#a87de8;border:1px solid rgba(124,92,191,.25);}
+.chip-gravy{background:rgba(62,207,142,.1);color:var(--green);border:1px solid rgba(62,207,142,.2);}
+.chip-win{background:rgba(62,207,142,.12);color:var(--green);border:1px solid rgba(62,207,142,.25);}
+.chip-mc{background:rgba(91,141,239,.12);color:var(--accent);border:1px solid rgba(91,141,239,.25);}
+.chip-close{background:linear-gradient(135deg,rgba(91,141,239,.15),rgba(62,207,142,.15));color:var(--text);border:1px solid rgba(91,141,239,.2);}
+h1{font-family:'Syne',sans-serif;font-size:23px;font-weight:800;color:var(--text);line-height:1.25;margin-bottom:14px;}
+h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:12px;}
+p{color:#c5cdde;margin-bottom:12px;}
+p:last-of-type{margin-bottom:0;}
+.reading{background:var(--surface2);border-radius:12px;padding:18px 20px;margin:14px 0;border:1px solid var(--border);font-size:13px;color:#c5cdde;line-height:1.85;}
+.reading strong{color:var(--text);}
+.schoology-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:14px 0;}
+.schoology-box .path{font-family:'Courier New',monospace;font-size:11px;color:var(--yellow);margin-bottom:8px;}
+.schoology-box .label{font-size:12px;color:var(--muted);line-height:1.6;}
+.exam-hero{text-align:center;padding:10px 0 14px;}
+.exam-hero .big{font-family:'Syne',sans-serif;font-size:52px;font-weight:800;display:block;margin-bottom:6px;}
+.win-box{background:rgba(62,207,142,.07);border:1px solid rgba(62,207,142,.22);border-radius:10px;padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;gap:10px;color:var(--green);font-weight:600;}
+.gravy-intro{background:rgba(62,207,142,.05);border:1px solid rgba(62,207,142,.15);border-radius:12px;padding:16px 18px;margin:14px 0;font-size:13px;color:#a8d8c0;line-height:1.8;}
+.gravy-intro strong{color:var(--green);}
+.closing-card{text-align:center;padding:8px 0;}
+.closing-icon{font-size:56px;display:block;margin-bottom:16px;}
+.closing-quote{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;color:var(--text);line-height:1.6;margin-bottom:20px;}
+.closing-sub{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:0;}
+.rep-note{background:rgba(91,141,239,.05);border:1px solid rgba(91,141,239,.15);border-radius:8px;padding:10px 14px;font-size:12px;color:#a8b8d8;margin-bottom:12px;}
+.mc-q{font-size:13px;color:var(--muted);margin-bottom:12px;font-style:italic;}
+.mc-opts{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+.mc-opt{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:11px 14px;cursor:pointer;font-size:13px;color:#c5cdde;line-height:1.5;transition:all .15s;text-align:left;font-family:'DM Sans',sans-serif;width:100%;}
+.mc-opt:hover:not(:disabled){border-color:var(--yellow);color:var(--text);}
+.mc-opt:disabled{cursor:default;}
+.mc-opt.mc-correct{border-color:var(--green)!important;background:rgba(62,207,142,.07)!important;color:var(--green)!important;}
+.mc-opt.mc-wrong{border-color:var(--red)!important;background:rgba(224,82,82,.07)!important;color:var(--red)!important;}
+.mc-fb{font-size:12px;font-weight:600;min-height:18px;margin-bottom:8px;}
+.fb-ok{color:var(--green);}
+.fb-no{color:var(--yellow);}
+.mc-next{display:none;}
+.gravy-list{display:flex;flex-direction:column;gap:10px;margin:14px 0;}
+.gravy-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.gravy-item h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.gravy-item p{font-size:12px;color:var(--muted);margin-bottom:0;}
+.btn-row{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .18s;}
+.btn-primary{background:var(--yellow);color:#1a1400;}
+.btn-primary:hover{background:#d4a832;transform:translateY(-1px);}
+.btn-green{background:var(--green);color:#0a1a12;}
+.btn-green:hover{background:#35c07f;}
+.btn-purple{background:#a87de8;color:#fff;}
+.btn-purple:hover{background:#9468d4;transform:translateY(-1px);}
+.btn-ghost{background:var(--surface2);color:var(--muted);border:1px solid var(--border);font-size:12px;padding:8px 14px;}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted);}
+.btn-done{background:linear-gradient(135deg,var(--accent),var(--green));color:#fff;font-size:15px;padding:14px 28px;}
+.btn-done:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(91,141,239,.3);}
+.btn:disabled{opacity:.45;cursor:default;transform:none!important;}
+.nav-float{position:fixed;top:64px;right:16px;z-index:150;}
+.nav-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .18s;}
+.nav-btn:hover{border-color:var(--yellow);color:var(--yellow);}
+.nav-panel{display:none;position:absolute;top:36px;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;width:200px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.nav-panel.open{display:block;}
+.nav-panel a{display:block;padding:7px 10px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;border-radius:6px;transition:all .12s;}
+.nav-panel a:hover{background:var(--surface2);color:var(--yellow);}
+.nav-panel a.current{color:var(--yellow);}
+#pomo-toggle{position:fixed;bottom:24px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:8px 14px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;z-index:200;transition:all .2s;}
+#pomo-toggle:hover{border-color:var(--yellow);color:var(--yellow);}
+#pomo-panel{display:none;position:fixed;bottom:62px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;width:230px;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+#pomo-panel.open{display:block;}
+#pomo-panel h4{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;}
+#pomo-display{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;color:var(--text);text-align:center;margin:8px 0;}
+#pomo-label{text-align:center;font-size:11px;color:var(--muted);margin-bottom:12px;}
+.pomo-presets{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px;}
+.pomo-preset{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 4px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;text-align:center;transition:all .15s;}
+.pomo-preset:hover,.pomo-preset.active-preset{border-color:var(--yellow);color:var(--yellow);}
+.pomo-btns{display:flex;gap:5px;}
+.pomo-btn{flex:1;padding:7px;border-radius:6px;border:none;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+#pomo-start{background:var(--yellow);color:#1a1400;}
+#pomo-reset{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+#calc-toggle{position:fixed;bottom:24px;left:20px;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:8px 14px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;z-index:200;transition:all .2s;}
+#calc-toggle:hover{border-color:var(--yellow);color:var(--yellow);}
+#calc-panel{display:none;position:fixed;bottom:62px;left:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;width:210px;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+#calc-panel.open{display:block;}
+#calc-display{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:8px 12px;font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);text-align:right;margin-bottom:8px;min-height:40px;word-break:break-all;}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.calc-btn{padding:9px 4px;border-radius:6px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;transition:all .1s;}
+.c-num{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.c-num:hover{border-color:var(--yellow);color:var(--yellow);}
+.c-op{background:rgba(245,197,66,.1);color:var(--yellow);border:1px solid rgba(245,197,66,.2);}
+.c-eq{background:var(--yellow);color:#1a1400;}
+.c-clr{background:rgba(224,82,82,.12);color:var(--red);border:1px solid rgba(224,82,82,.25);}
+.c-zero{grid-column:span 2;}
+@media(max-width:580px){.card{padding:0 16px;}.card-inner{padding:22px 18px;}}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <span class="brand">UNITS 4&5 — PART D</span>
+  <span id="progress-text">Card 1 of 13</span>
+</div>
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+<div class="nav-float">
+  <button class="nav-btn" onclick="toggleNav()">≡ Parts</button>
+  <div class="nav-panel" id="nav-panel">
+    <a href="marick-units45-index.html">🏠 Index</a>
+    <a href="marick-units45-a.html">Part A — Unit 3 & 4 Intro</a>
+    <a href="marick-units45-b.html">Part B — Unit 4 Exam</a>
+    <a href="marick-units45-c.html">Part C — Copyright & TM</a>
+    <a href="marick-units45-d.html" class="current">Part D — Unit 5 Exam</a>
+  </div>
+</div>
+<main>
+
+<!-- C1: Growth mindset reading -->
+<div class="card active" id="c1">
+  <div class="card-inner">
+    <span class="chip chip-u5">Unit 5 — Reading</span>
+    <h2>Industry Growth Mindset</h2>
+    <div class="reading">
+      <p>Esports has grown fast — and it isn't slowing down. According to Newzoo, esports market revenue was estimated at $1.1 billion in 2019 and projected to grow another 14.5% to $1.8 billion by 2021. That kind of growth creates opportunity, but it also means the industry is constantly changing.</p>
+      <p>That's exactly why a <strong>growth mindset</strong> matters here. In an industry that evolves this fast, the ability to adapt — to treat unfamiliar situations as something to figure out rather than avoid — is a real skill. It's especially important when you're dealing with things you haven't done before and don't have a comfort zone to fall back on.</p>
+      <p>Esports isn't just a model for entertainment. It's a model for how to stay relevant when the ground keeps shifting.</p>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="go('c2')">Next →</button></div>
+  </div>
+</div>
+
+<!-- C2: MC growth mindset -->
+<div class="card" id="c2">
+  <div class="card-inner">
+    <span class="chip chip-mc">Quick Check</span>
+    <p class="mc-q">A growth mindset is most important in esports because...</p>
+    <div class="mc-opts">
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c2',this,'growth-mindset')">The games are always the same, so practice is all that matters</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c2',this,'growth-mindset')">The esports industry never changes, so you only need to learn it once</button>
+      <button class="mc-opt" data-correct="true"  onclick="handleMC('c2',this,'growth-mindset')">The industry evolves rapidly, and the ability to adapt to new situations is a real competitive skill</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c2',this,'growth-mindset')">Revenue is declining, so you need to pivot to other industries quickly</button>
+    </div>
+    <div class="mc-fb" id="fb-c2"></div>
+    <div class="mc-next" id="next-c2"><div class="btn-row"><button class="btn btn-primary" onclick="go('c3')">Next →</button></div></div>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="backAndLog('c1')">← Back</button></div>
+  </div>
+</div>
+
+<!-- C3: Growth mindset video -->
+<div class="card" id="c3">
+  <div class="card-inner">
+    <span class="chip chip-u5">Unit 5 — Video</span>
+    <h2>Growth Mindset Video</h2>
+    <div class="schoology-box">
+      <div class="path">Schoology → Game Development → Materials → Unit 5 → "Growth Mindset" video</div>
+      <div class="label">Watch it, then come back.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c2')">← Back</button>
+      <button class="btn btn-primary" onclick="dingAndGo('growth-mindset-video','c4')">Watched it →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C4: Game economics reading -->
+<div class="card" id="c4">
+  <div class="card-inner">
+    <span class="chip chip-u5">Unit 5 — Reading</span>
+    <h2>Game Economics</h2>
+    <div class="reading">
+      <p>Video games aren't just a hobby industry anymore. Revenue in the video game industry is estimated at over <strong>$175 billion</strong>, and expected to nearly double by 2027. To put that in context: it's larger than both the movie and music industries combined.</p>
+      <p>According to the Entertainment Software Association, two-thirds of adults and three-quarters of kids under 18 in the United States play video games weekly. Nearly one-third of the world's population reports playing video games.</p>
+      <p>That's not a niche market. That's infrastructure. The question isn't whether gaming is economically significant — it's where you fit in it.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c3')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c5')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C5: MC game economics -->
+<div class="card" id="c5">
+  <div class="card-inner">
+    <span class="chip chip-mc">Quick Check</span>
+    <div class="rep-note">🔁 Two readings, two quick checks. Last one before the exam.</div>
+    <p class="mc-q">The video game industry's estimated revenue of $175 billion makes it...</p>
+    <div class="mc-opts">
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c5',this,'game-economics')">Smaller than both the movie and music industries</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c5',this,'game-economics')">About equal to the movie industry</button>
+      <button class="mc-opt" data-correct="true"  onclick="handleMC('c5',this,'game-economics')">Larger than both the movie and music industries combined</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c5',this,'game-economics')">The largest industry in the world by revenue</button>
+    </div>
+    <div class="mc-fb" id="fb-c5"></div>
+    <div class="mc-next" id="next-c5"><div class="btn-row"><button class="btn btn-primary" onclick="go('c6')">Next →</button></div></div>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="backAndLog('c4')">← Back</button></div>
+  </div>
+</div>
+
+<!-- C6: Unit 5 exam -->
+<div class="card" id="c6">
+  <div class="card-inner">
+    <span class="chip chip-exam">Unit 5 — Exam</span>
+    <div class="exam-hero"><span class="big">📝</span></div>
+    <h2>Unit 5 Exam</h2>
+    <p>You've read the copyright and trademark material, watched the videos, read the growth mindset and economics sections. You're ready.</p>
+    <p>Same thing as before: any points you score only bring you up. Take it seriously, but don't spiral on perfection.</p>
+    <div class="schoology-box">
+      <div class="path">Schoology → Game Development → Materials → Unit 5 → Unit 5 Exam</div>
+      <div class="label">Take the exam, then come back.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c5')">← Back</button>
+      <button class="btn btn-purple" onclick="dingAndGo('unit5-exam','c7')">I'm back — exam done →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C7: Unit 5 win -->
+<div class="card" id="c7">
+  <div class="card-inner">
+    <span class="chip chip-win">Unit 5 — Done ✓</span>
+    <div class="win-box">✅ &nbsp;Unit 5 exam submitted.</div>
+    <h2>Both exams done.</h2>
+    <p>Units 4 and 5 — reading, videos, check-in questions, discussions, and both exams. That's a lot of ground covered.</p>
+    <p>There's some gravy content if you've got time and energy left. If not — you're done, and the closing card is waiting.</p>
+    <div class="btn-row" style="flex-direction:column;align-items:flex-start;gap:10px;">
+      <button class="btn btn-ghost" onclick="backAndLog('c6')">← Back</button>
+      <button class="btn btn-green" onclick="go('c8')">I've got more in me — show the extras →</button>
+      <button class="btn btn-primary" onclick="go('c12')">I'm done — take me to the close</button>
+    </div>
+  </div>
+</div>
+
+<!-- C8: Gravy intro -->
+<div class="card" id="c8">
+  <div class="card-inner">
+    <span class="chip chip-gravy">Gravy Time</span>
+    <h2>Here's what's left.</h2>
+    <div class="gravy-intro">
+      <strong>These are all optional post-exam assignments.</strong> Do as many as you have time for, in any order. Come back and hit "Done" after each one.
+    </div>
+    <div class="gravy-list">
+      <div class="gravy-item">
+        <h3>Growth Mindset Reflection</h3>
+        <p>Play a new game you've never played. Write 2 paragraphs (3–5 sentences each) about what game you chose and what it was like playing it for the first time.</p>
+      </div>
+      <div class="gravy-item">
+        <h3>Game Economics Research</h3>
+        <p>Answer questions about mobile vs. console vs. PC gaming revenue, investment in the industry, leading global markets, and play-to-earn gaming.</p>
+      </div>
+      <div class="gravy-item">
+        <h3>Game Development Survey</h3>
+        <p>A short survey in Schoology.</p>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c7')">← Back</button>
+      <button class="btn btn-green" onclick="go('c9')">Let's do them →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C9: Growth mindset assignment -->
+<div class="card" id="c9">
+  <div class="card-inner">
+    <span class="chip chip-gravy">Gravy — Reflection</span>
+    <h2>Growth Mindset Assignment</h2>
+    <p>Play a NEW game you haven't played (or rarely played) — could be on an older console, chess, checkers, anything. Then write two paragraphs of 3–5 sentences each:</p>
+    <p><strong>Paragraph 1:</strong> What game did you choose, and how is it played?</p>
+    <p><strong>Paragraph 2:</strong> What was it like playing a new game for the first time?</p>
+    <div class="schoology-box">
+      <div class="path">Schoology → Game Development → Materials → Unit 5 → Growth Mindset Assignment</div>
+      <div class="label">Submit there, then come back.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c8')">← Back</button>
+      <button class="btn btn-green" onclick="dingAndGo('growth-mindset-assignment','c10')">Done →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C10: Game economics research -->
+<div class="card" id="c10">
+  <div class="card-inner">
+    <span class="chip chip-gravy">Gravy — Research</span>
+    <h2>How Much Is There in Gaming?</h2>
+    <p>Research and answer these questions — include citations for your answers:</p>
+    <p>• Compare mobile, console, and PC gaming revenue<br>
+    • Research investment in the gaming industry<br>
+    • What are the leading gaming markets in the world?<br>
+    • How has consumer spending impacted the industry?<br>
+    • Find information about play-to-earn gaming</p>
+    <div class="schoology-box">
+      <div class="path">Schoology → Game Development → Materials → Unit 5 → Game Economics Assignment</div>
+      <div class="label">Note: if the submission button isn't showing, copy-paste your answers into a Teams message to your teacher and explain the issue.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c9')">← Back</button>
+      <button class="btn btn-green" onclick="dingAndGo('game-economics-assignment','c11')">Done →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C11: Game dev survey -->
+<div class="card" id="c11">
+  <div class="card-inner">
+    <span class="chip chip-gravy">Gravy — Survey</span>
+    <h2>Game Development Survey</h2>
+    <div class="schoology-box">
+      <div class="path">Schoology → Game Development → Materials → Unit 5 → Game Development Survey</div>
+      <div class="label">Complete it, then come back for the close.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c10')">← Back</button>
+      <button class="btn btn-green" onclick="dingAndGo('game-dev-survey','c12')">Done →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C12: Closing card -->
+<div class="card" id="c12">
+  <div class="card-inner">
+    <span class="chip chip-close">Done — All of It</span>
+    <div class="closing-card">
+      <span class="closing-icon">🎮</span>
+      <div class="closing-quote">
+        "Excellent work, my friend. I can't guarantee that you'll pass, but I think that you will. More importantly, with just a bit of time left you jumped into class and did the damn thing. I can only imagine how amazing it will be next quarter when we start at the beginning."
+      </div>
+      <div class="closing-sub">— Bernard</div>
+    </div>
+    <div class="btn-row" style="justify-content:center;margin-top:24px;">
+      <button class="btn btn-done" onclick="finishAll()">Mark everything complete ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- C13: confirmed -->
+<div class="card" id="c13">
+  <div class="card-inner" style="text-align:center;padding:40px 32px;">
+    <div style="font-size:48px;margin-bottom:16px;">✅</div>
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--green);margin-bottom:10px;">Bernard has been notified.</div>
+    <p style="color:var(--muted);">You're done. For real. Go do something fun.</p>
+  </div>
+</div>
+
+</main>
+<button id="pomo-toggle" onclick="togglePomo()">⏱ Timer</button>
+<div id="pomo-panel">
+  <h4>Focus Timer</h4>
+  <div id="pomo-display">25:00</div>
+  <div id="pomo-label">Focus block</div>
+  <div class="pomo-presets">
+    <button class="pomo-preset active-preset" onclick="setPreset(25,5,this)">25/5</button>
+    <button class="pomo-preset" onclick="setPreset(10,2,this)">10/2</button>
+    <button class="pomo-preset" onclick="setPreset(45,10,this)">45/10</button>
+    <button class="pomo-preset" onclick="setPreset(0,0,this)">Custom</button>
+  </div>
+  <div id="custom-inputs" style="display:none;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+    <input id="cf" type="number" min="1" max="90" placeholder="Focus min" style="width:48%;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text);font-size:12px;">
+    <input id="cb" type="number" min="1" max="30" placeholder="Break min" style="width:48%;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text);font-size:12px;">
+    <button onclick="applyCustom()" style="width:100%;margin-top:3px;background:var(--yellow);border:none;border-radius:5px;padding:6px;color:#1a1400;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;cursor:pointer;">Set</button>
+  </div>
+  <div class="pomo-btns"><button class="pomo-btn" id="pomo-start" onclick="startPomo()">Start</button><button class="pomo-btn" id="pomo-reset" onclick="resetPomo()">Reset</button></div>
+</div>
+<button id="calc-toggle" onclick="toggleCalc()">🔢 Calc</button>
+<div id="calc-panel">
+  <div id="calc-display">0</div>
+  <div class="calc-grid">
+    <button class="calc-btn c-clr" onclick="cCC()">C</button><button class="calc-btn c-op" onclick="cCO('±')">±</button><button class="calc-btn c-op" onclick="cCO('%')">%</button><button class="calc-btn c-op" onclick="cCO('÷')">÷</button>
+    <button class="calc-btn c-num" onclick="cCN('7')">7</button><button class="calc-btn c-num" onclick="cCN('8')">8</button><button class="calc-btn c-num" onclick="cCN('9')">9</button><button class="calc-btn c-op" onclick="cCO('×')">×</button>
+    <button class="calc-btn c-num" onclick="cCN('4')">4</button><button class="calc-btn c-num" onclick="cCN('5')">5</button><button class="calc-btn c-num" onclick="cCN('6')">6</button><button class="calc-btn c-op" onclick="cCO('−')">−</button>
+    <button class="calc-btn c-num" onclick="cCN('1')">1</button><button class="calc-btn c-num" onclick="cCN('2')">2</button><button class="calc-btn c-num" onclick="cCN('3')">3</button><button class="calc-btn c-op" onclick="cCO('+')">+</button>
+    <button class="calc-btn c-num c-zero" onclick="cCN('0')">0</button><button class="calc-btn c-num" onclick="cCN('.')">.</button><button class="calc-btn c-eq" onclick="cCE()">=</button>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script>
+emailjs.init("B-4-8kwoZ57cJRsSj");
+const TOTAL=13;
+const ORDER=['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10','c11','c12','c13'];
+let idx=0;
+const SID='session-'+Date.now();
+const T0=Date.now();
+const DB="https://high-desert-socrates-default-rtdb.firebaseio.com";
+const mcDone={};
+function go(id){
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  idx=ORDER.indexOf(id);
+  document.getElementById('progress-text').textContent=`Card ${idx+1} of ${TOTAL}`;
+  document.getElementById('progress-bar').style.width=((idx+1)/TOTAL*100).toFixed(1)+'%';
+  log({event:'card_viewed',card:id});
+}
+function dingAndGo(name,next){log({event:'ding',name});go(next);}
+function backAndLog(t){log({event:'back_pressed',to:t});go(t);}
+function handleMC(cid,btn,term){
+  if(mcDone[cid])return;mcDone[cid]=true;
+  const ok=btn.dataset.correct==='true';
+  document.querySelectorAll(`#${cid} .mc-opt`).forEach(b=>{b.disabled=true;if(b.dataset.correct==='true')b.classList.add('mc-correct');});
+  if(!ok)btn.classList.add('mc-wrong');
+  const fb=document.getElementById('fb-'+cid);
+  fb.textContent=ok?'Correct.':'Not quite — correct answer highlighted.';
+  fb.className='mc-fb '+(ok?'fb-ok':'fb-no');
+  document.getElementById('next-'+cid).style.display='block';
+  log({event:'mc_answered',term,correct:ok});
+}
+function log(data){
+  fetch(`${DB}/students/marick/game-dev/units45/partD/${SID}.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,ts:new Date().toISOString()})}).catch(()=>{});
+}
+function finishAll(){
+  const elapsed=Math.round((Date.now()-T0)/1000);
+  fetch(`${DB}/students/marick/game-dev/units45/meta.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({partD_complete:true,partD_completedAt:new Date().toISOString(),allComplete:true})}).catch(()=>{});
+  emailjs.send("service_nm36t4b","template_rakwrep",{
+    student_name:"Marick Bowen",
+    cascade_name:"Units 4&5 — COMPLETE",
+    message:`Marick has completed the full Units 4&5 Virgil.\n\nPart D time: ${Math.round(elapsed/60)} min\nCompleted: ${new Date().toLocaleString()}\n\nAll four parts done. Units 3 tail, 4, and 5 — reading, videos, discussions, both exams.`,
+    to_email:"KEStudents@proton.me"
+  }).catch(()=>{});
+  const btn=document.querySelector('.btn-done');
+  if(btn){btn.textContent='✓ Sent!';btn.disabled=true;}
+  setTimeout(()=>go('c13'),800);
+}
+function toggleNav(){document.getElementById('nav-panel').classList.toggle('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.nav-float'))document.getElementById('nav-panel').classList.remove('open');});
+let pF=25,pB=5,pS=25*60,pR=false,pI=null,pIsB=false;
+function togglePomo(){document.getElementById('pomo-panel').classList.toggle('open');}
+function setPreset(f,b,btn){document.querySelectorAll('.pomo-preset').forEach(x=>x.classList.remove('active-preset'));btn.classList.add('active-preset');if(f===0){document.getElementById('custom-inputs').style.display='flex';return;}document.getElementById('custom-inputs').style.display='none';pF=f;pB=b;resetPomo();}
+function applyCustom(){const f=parseInt(document.getElementById('cf').value);const b=parseInt(document.getElementById('cb').value);if(f>0)pF=f;if(b>0)pB=b;resetPomo();document.getElementById('custom-inputs').style.display='none';}
+function startPomo(){if(pR){clearInterval(pI);pR=false;document.getElementById('pomo-start').textContent='Start';}else{pR=true;document.getElementById('pomo-start').textContent='Pause';pI=setInterval(()=>{pS--;if(pS<0){pIsB=!pIsB;pS=(pIsB?pB:pF)*60;document.getElementById('pomo-label').textContent=pIsB?'Break':'Focus block';}renderP();},1000);}}
+function resetPomo(){clearInterval(pI);pR=false;pIsB=false;pS=pF*60;document.getElementById('pomo-start').textContent='Start';document.getElementById('pomo-label').textContent='Focus block';renderP();}
+function renderP(){const m=Math.floor(pS/60).toString().padStart(2,'0');const s=(pS%60).toString().padStart(2,'0');document.getElementById('pomo-display').textContent=`${m}:${s}`;}
+let cV='0',cP=null,cO=null,cF=false;
+function toggleCalc(){document.getElementById('calc-panel').classList.toggle('open');}
+function cCD(){document.getElementById('calc-display').textContent=cV;}
+function cCN(n){if(cF||cV==='0'){cV=n;cF=false;}else cV+=n;if(n==='.'&&cV.split('.').length>2)cV=cV.slice(0,-1);cCD();}
+function cCO(op){if(op==='±'){cV=(parseFloat(cV)*-1).toString();cCD();return;}if(op==='%'){cV=(parseFloat(cV)/100).toString();cCD();return;}cP=parseFloat(cV);cO=op;cF=true;}
+function cCE(){if(cP===null||cO===null)return;const c=parseFloat(cV);let r;if(cO==='+')r=cP+c;if(cO==='−')r=cP-c;if(cO==='×')r=cP*c;if(cO==='÷')r=c!==0?cP/c:'Error';cV=r.toString();cP=null;cO=null;cF=true;cCD();}
+function cCC(){cV='0';cP=null;cO=null;cF=false;cCD();}
+log({event:'session_start',student:'Marick Bowen',cascade:'units45-part-d',startedAt:new Date().toISOString()});
+fetch(`${DB}/students/marick/game-dev/units45/meta.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({partD_started:true})}).catch(()=>{});
+document.getElementById('progress-bar').style.width=((1)/TOTAL*100).toFixed(1)+'%';
+</script>
+</body>
+</html>

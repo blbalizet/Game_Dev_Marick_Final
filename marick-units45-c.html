@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marick — Units 4&5 Part C</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1117;--surface:#171b26;--surface2:#1e2433;--border:#2a3045;--accent:#5b8def;--accent2:#7c5cbf;--green:#3ecf8e;--yellow:#f5c542;--red:#e05252;--text:#e8ecf4;--muted:#8892a8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.75;min-height:100vh;}
+#topbar{position:fixed;top:0;left:0;right:0;height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;}
+#topbar .brand{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#a87de8;}
+#progress-text{font-size:12px;color:var(--muted);}
+#progress-bar-wrap{position:fixed;top:52px;left:0;right:0;height:3px;background:var(--border);z-index:99;}
+#progress-bar{height:3px;background:linear-gradient(90deg,var(--accent2),#c084fc);width:0%;transition:width .4s ease;}
+main{padding-top:80px;padding-bottom:140px;display:flex;justify-content:center;}
+.card{display:none;width:100%;max-width:620px;padding:0 32px;animation:fadeIn .3s ease;}
+.card.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.card-inner{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;}
+.chip{display:inline-block;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:16px;}
+.chip-u5{background:rgba(124,92,191,.12);color:#a87de8;border:1px solid rgba(124,92,191,.25);}
+.chip-mc{background:rgba(245,197,66,.12);color:var(--yellow);border:1px solid rgba(245,197,66,.25);}
+.chip-video{background:rgba(224,82,82,.12);color:#e88a8a;border:1px solid rgba(224,82,82,.25);}
+.chip-done{background:rgba(62,207,142,.12);color:var(--green);border:1px solid rgba(62,207,142,.25);}
+h1{font-family:'Syne',sans-serif;font-size:23px;font-weight:800;color:var(--text);line-height:1.25;margin-bottom:14px;}
+h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:12px;}
+p{color:#c5cdde;margin-bottom:12px;}
+p:last-of-type{margin-bottom:0;}
+.reading{background:var(--surface2);border-radius:12px;padding:18px 20px;margin:14px 0;border:1px solid var(--border);font-size:13px;color:#c5cdde;line-height:1.85;}
+.reading strong{color:var(--text);}
+.reading ul{margin:10px 0 10px 18px;display:flex;flex-direction:column;gap:4px;}
+.reading ul li{color:#c5cdde;}
+.section-tag{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;display:block;}
+.schoology-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:14px 0;}
+.schoology-box .path{font-family:'Courier New',monospace;font-size:11px;color:#a87de8;margin-bottom:8px;}
+.schoology-box .label{font-size:12px;color:var(--muted);line-height:1.6;}
+.rep-note{background:rgba(245,197,66,.05);border:1px solid rgba(245,197,66,.15);border-radius:8px;padding:10px 14px;font-size:12px;color:#d4bc80;margin-bottom:12px;}
+.summary-box{background:var(--surface2);border-left:3px solid #a87de8;border-radius:0 10px 10px 0;padding:14px 18px;margin:14px 0;}
+.summary-box p{font-size:13px;color:#c5cdde;margin-bottom:8px;}
+.summary-box p:last-of-type{margin-bottom:0;}
+.mc-q{font-size:13px;color:var(--muted);margin-bottom:12px;font-style:italic;}
+.mc-opts{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+.mc-opt{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:11px 14px;cursor:pointer;font-size:13px;color:#c5cdde;line-height:1.5;transition:all .15s;text-align:left;font-family:'DM Sans',sans-serif;width:100%;}
+.mc-opt:hover:not(:disabled){border-color:#a87de8;color:var(--text);}
+.mc-opt:disabled{cursor:default;}
+.mc-opt.mc-correct{border-color:var(--green)!important;background:rgba(62,207,142,.07)!important;color:var(--green)!important;}
+.mc-opt.mc-wrong{border-color:var(--red)!important;background:rgba(224,82,82,.07)!important;color:var(--red)!important;}
+.mc-fb{font-size:12px;font-weight:600;min-height:18px;margin-bottom:8px;}
+.fb-ok{color:var(--green);}
+.fb-no{color:var(--yellow);}
+.mc-next{display:none;}
+.btn-row{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .18s;}
+.btn-primary{background:#a87de8;color:#fff;}
+.btn-primary:hover{background:#9468d4;transform:translateY(-1px);}
+.btn-green{background:var(--green);color:#0a1a12;}
+.btn-green:hover{background:#35c07f;}
+.btn-ghost{background:var(--surface2);color:var(--muted);border:1px solid var(--border);font-size:12px;padding:8px 14px;}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted);}
+.btn:disabled{opacity:.45;cursor:default;transform:none!important;}
+.nav-float{position:fixed;top:64px;right:16px;z-index:150;}
+.nav-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .18s;}
+.nav-btn:hover{border-color:#a87de8;color:#a87de8;}
+.nav-panel{display:none;position:absolute;top:36px;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;width:200px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.nav-panel.open{display:block;}
+.nav-panel a{display:block;padding:7px 10px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;border-radius:6px;transition:all .12s;}
+.nav-panel a:hover{background:var(--surface2);color:#a87de8;}
+.nav-panel a.current{color:#a87de8;}
+#pomo-toggle{position:fixed;bottom:24px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:8px 14px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;z-index:200;transition:all .2s;}
+#pomo-toggle:hover{border-color:#a87de8;color:#a87de8;}
+#pomo-panel{display:none;position:fixed;bottom:62px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;width:230px;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+#pomo-panel.open{display:block;}
+#pomo-panel h4{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;}
+#pomo-display{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;color:var(--text);text-align:center;margin:8px 0;}
+#pomo-label{text-align:center;font-size:11px;color:var(--muted);margin-bottom:12px;}
+.pomo-presets{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px;}
+.pomo-preset{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 4px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;text-align:center;transition:all .15s;}
+.pomo-preset:hover,.pomo-preset.active-preset{border-color:#a87de8;color:#a87de8;}
+.pomo-btns{display:flex;gap:5px;}
+.pomo-btn{flex:1;padding:7px;border-radius:6px;border:none;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+#pomo-start{background:#a87de8;color:#fff;}
+#pomo-reset{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+#calc-toggle{position:fixed;bottom:24px;left:20px;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:8px 14px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;z-index:200;transition:all .2s;}
+#calc-toggle:hover{border-color:#a87de8;color:#a87de8;}
+#calc-panel{display:none;position:fixed;bottom:62px;left:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;width:210px;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+#calc-panel.open{display:block;}
+#calc-display{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:8px 12px;font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);text-align:right;margin-bottom:8px;min-height:40px;word-break:break-all;}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.calc-btn{padding:9px 4px;border-radius:6px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;transition:all .1s;}
+.c-num{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.c-num:hover{border-color:#a87de8;color:#a87de8;}
+.c-op{background:rgba(124,92,191,.12);color:#a87de8;border:1px solid rgba(124,92,191,.25);}
+.c-eq{background:#a87de8;color:#fff;}
+.c-clr{background:rgba(224,82,82,.12);color:var(--red);border:1px solid rgba(224,82,82,.25);}
+.c-zero{grid-column:span 2;}
+@media(max-width:580px){.card{padding:0 16px;}.card-inner{padding:22px 18px;}}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <span class="brand">UNITS 4&5 — PART C</span>
+  <span id="progress-text">Card 1 of 19</span>
+</div>
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+<div class="nav-float">
+  <button class="nav-btn" onclick="toggleNav()">≡ Parts</button>
+  <div class="nav-panel" id="nav-panel">
+    <a href="marick-units45-index.html">🏠 Index</a>
+    <a href="marick-units45-a.html">Part A — Unit 3 & 4 Intro</a>
+    <a href="marick-units45-b.html">Part B — Unit 4 Exam</a>
+    <a href="marick-units45-c.html" class="current">Part C — Copyright & TM</a>
+    <a href="marick-units45-d.html">Part D — Unit 5 Exam</a>
+  </div>
+</div>
+<main>
+
+<!-- C1: Unit 5 intro -->
+<div class="card active" id="c1">
+  <div class="card-inner">
+    <span class="chip chip-u5">Unit 5 — Copyright & Trademark</span>
+    <h1>This one is a long read. Let's break it down.</h1>
+    <p>Copyright and trademark get mixed up all the time — they sound similar, they're both about protecting things, but they protect very different things.</p>
+    <p>I've split the reading into sections. Don't worry about being perfect. Just keep hitting Next — easy check-in questions throughout to keep it from feeling like a wall of text.</p>
+    <div class="btn-row"><button class="btn btn-primary" onclick="go('c2')">Let's read →</button></div>
+  </div>
+</div>
+
+<!-- C2: Copyright vs Trademark intro -->
+<div class="card" id="c2">
+  <div class="card-inner">
+    <span class="chip chip-u5">Reading — Part 1 of 7</span>
+    <span class="section-tag">Copyright vs. Trademark — The Basics</span>
+    <div class="reading">
+      <p><strong>Copyright</strong> and <strong>trademark</strong> are both forms of intellectual property protection — but they protect different things and work differently.</p>
+      <p>Intellectual property means intangible assets: creations of the mind, like inventions, literary and artistic works, designs, symbols, names, and images used in commerce.</p>
+      <p>The main difference:</p>
+      <ul>
+        <li><strong>Copyright</strong> protects original creative works — books, music, movies, art, software. It's generated automatically when you create something.</li>
+        <li><strong>Trademark</strong> protects things that identify a brand — logos, slogans, business names. It's established through use in business and can be formally registered.</li>
+      </ul>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c1')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c3')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C3: What copyright protects -->
+<div class="card" id="c3">
+  <div class="card-inner">
+    <span class="chip chip-u5">Reading — Part 2 of 7</span>
+    <span class="section-tag">What Copyright Protects</span>
+    <div class="reading">
+      <p>Copyright protects original works once they exist in some tangible form. That includes:</p>
+      <ul>
+        <li>Poetry, novels, and original writing</li>
+        <li>Art, movies, songs, and other audio/visual materials</li>
+        <li>Computer software</li>
+        <li>Architecture</li>
+        <li>Research</li>
+      </ul>
+      <p>Key rule: if it's been written down, recorded, or saved in some form — it's protected. A speech that was never written down or recorded? Not copyrightable.</p>
+      <p>Things that <em>can't</em> be copyrighted: ideas, discoveries, principles, lists of ingredients, and works considered "common property" like calendars or height/weight charts.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c2')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c4')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C4: MC #1 -->
+<div class="card" id="c4">
+  <div class="card-inner">
+    <span class="chip chip-mc">Quick Check</span>
+    <p class="mc-q">Which of the following CAN be protected by copyright?</p>
+    <div class="mc-opts">
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c4',this,'copyright-protects')">An idea for a video game that hasn't been made yet</button>
+      <button class="mc-opt" data-correct="true"  onclick="handleMC('c4',this,'copyright-protects')">A video game soundtrack that has been recorded</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c4',this,'copyright-protects')">A scientific discovery published in a journal</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c4',this,'copyright-protects')">A list of ingredients in a recipe</button>
+    </div>
+    <div class="mc-fb" id="fb-c4"></div>
+    <div class="mc-next" id="next-c4"><div class="btn-row"><button class="btn btn-primary" onclick="go('c5')">Next →</button></div></div>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="backAndLog('c3')">← Back</button></div>
+  </div>
+</div>
+
+<!-- C5: Copyright duration -->
+<div class="card" id="c5">
+  <div class="card-inner">
+    <span class="chip chip-u5">Reading — Part 3 of 7</span>
+    <span class="section-tag">How Long Does Copyright Last?</span>
+    <div class="reading">
+      <p>Copyright doesn't last forever — but it lasts a long time.</p>
+      <ul>
+        <li>For original works by an individual: the author's life <strong>plus 70 years</strong></li>
+        <li>For works created anonymously or for hire: <strong>95 years from publication</strong> or 120 years from creation, whichever is shorter</li>
+      </ul>
+      <p>Works where copyright has expired are in the <strong>public domain</strong> — anyone can use them. In the U.S., works published before 1923 are generally public domain.</p>
+      <p>Once a work is in the public domain, it can't be copyrighted again.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c4')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c6')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C6: How to protect copyright -->
+<div class="card" id="c6">
+  <div class="card-inner">
+    <span class="chip chip-u5">Reading — Part 3 cont.</span>
+    <span class="section-tag">How to Protect a Copyright</span>
+    <div class="reading">
+      <p>Copyright is automatic — it exists the moment you create something. But there are things you can do to strengthen your protection:</p>
+      <ul>
+        <li><strong>Mark it:</strong> Sign your work, add a watermark, use the © symbol</li>
+        <li><strong>Creative Commons:</strong> Free licenses that let you specify how others can use your work</li>
+        <li><strong>Register with the U.S. Copyright Office:</strong> Not required, but it adds your work to the public record and makes it much easier to sue if someone uses it without permission</li>
+      </ul>
+      <p>If you register within five years of publication, the registration counts as strong evidence in court.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c5')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c7')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C7: MC #2 -->
+<div class="card" id="c7">
+  <div class="card-inner">
+    <span class="chip chip-mc">Quick Check</span>
+    <div class="rep-note">🔁 Halfway through the reading. These questions are easy on purpose.</div>
+    <p class="mc-q">Copyright protection begins...</p>
+    <div class="mc-opts">
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c7',this,'copyright-auto')">Only after you register with the U.S. Copyright Office</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c7',this,'copyright-auto')">Five years after you publish the work</button>
+      <button class="mc-opt" data-correct="true"  onclick="handleMC('c7',this,'copyright-auto')">Automatically the moment you create an original work in tangible form</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c7',this,'copyright-auto')">When you add the © symbol to your work</button>
+    </div>
+    <div class="mc-fb" id="fb-c7"></div>
+    <div class="mc-next" id="next-c7"><div class="btn-row"><button class="btn btn-primary" onclick="go('c8')">Next →</button></div></div>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="backAndLog('c6')">← Back</button></div>
+  </div>
+</div>
+
+<!-- C8: What trademark protects -->
+<div class="card" id="c8">
+  <div class="card-inner">
+    <span class="chip chip-u5">Reading — Part 4 of 7</span>
+    <span class="section-tag">What Trademark Protects</span>
+    <div class="reading">
+      <p>A trademark protects things that identify a brand — words, phrases, symbols, or designs that distinguish one company's products from another's. That includes:</p>
+      <ul>
+        <li>Brand names and business names</li>
+        <li>Logos</li>
+        <li>Slogans</li>
+      </ul>
+      <p>Real examples:</p>
+      <ul>
+        <li>The Tabasco bottle shape (including the hexagonal cap) — trademarked</li>
+        <li>"Footlong" as one word — trademarked by Subway</li>
+        <li>The McDonald's Golden Arches — trademarked</li>
+      </ul>
+      <p>In short: if it brands a business or identifies a product, it can probably be trademarked.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c7')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c9')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C9: MC #3 -->
+<div class="card" id="c9">
+  <div class="card-inner">
+    <span class="chip chip-mc">Quick Check</span>
+    <p class="mc-q">A trademark is used to protect...</p>
+    <div class="mc-opts">
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c9',this,'trademark-protects')">Original creative works like novels and films</button>
+      <button class="mc-opt" data-correct="true"  onclick="handleMC('c9',this,'trademark-protects')">Brand identifiers like logos, business names, and slogans</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c9',this,'trademark-protects')">Scientific inventions and patents</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c9',this,'trademark-protects')">Music and software code</button>
+    </div>
+    <div class="mc-fb" id="fb-c9"></div>
+    <div class="mc-next" id="next-c9"><div class="btn-row"><button class="btn btn-primary" onclick="go('c10')">Next →</button></div></div>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="backAndLog('c8')">← Back</button></div>
+  </div>
+</div>
+
+<!-- C10: Trademark vs service mark -->
+<div class="card" id="c10">
+  <div class="card-inner">
+    <span class="chip chip-u5">Reading — Part 5 of 7</span>
+    <span class="section-tag">Trademark vs. Service Mark</span>
+    <div class="reading">
+      <p>One important distinction: a <strong>service mark</strong> is specifically used to identify services, while a trademark identifies goods (products).</p>
+      <p>Example: United Airlines' slogan "Fly the Friendly Skies" is a service mark — it defines the service they provide, not a physical product.</p>
+      <p>The term "trademark" is often used loosely to cover both, but technically: <strong>™ is for goods, ℠ is for services</strong> when the mark isn't formally registered.</p>
+      <p>One more key difference between copyright and trademark: <strong>trademarks don't expire</strong> — as long as you keep using the mark in business, it's yours. Copyright, on the other hand, eventually runs out.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c9')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c11')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C11: How to protect trademark -->
+<div class="card" id="c11">
+  <div class="card-inner">
+    <span class="chip chip-u5">Reading — Part 6 of 7</span>
+    <span class="section-tag">How to Protect a Trademark</span>
+    <div class="reading">
+      <p>Trademark protection comes from actually using the mark in business — you don't have to register it. But registration is strongly recommended because it gives you the most legal protection.</p>
+      <p>To formally register, you apply through the <strong>U.S. Patent and Trademark Office (USPTO)</strong>. Before applying, search to make sure your mark isn't already in use.</p>
+      <p>Once registered through the USPTO, you use the <strong>® symbol</strong> to indicate legal registration. If your trademark isn't formally registered but you're claiming rights, you use <strong>™</strong> for goods or <strong>℠</strong> for services instead.</p>
+      <p>Important: just because something doesn't have a symbol doesn't mean it's not legally protected. Always check.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c10')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c12')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C12: MC #4 — the ® question -->
+<div class="card" id="c12">
+  <div class="card-inner">
+    <span class="chip chip-mc">Quick Check</span>
+    <p class="mc-q">If you register your trademark with the USPTO, you use the symbol...</p>
+    <div class="mc-opts">
+      <button class="mc-opt" data-correct="true"  onclick="handleMC('c12',this,'trademark-symbol')">®</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c12',this,'trademark-symbol')">*</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c12',this,'trademark-symbol')">:)</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c12',this,'trademark-symbol')">TRADEMARK</button>
+    </div>
+    <div class="mc-fb" id="fb-c12"></div>
+    <div class="mc-next" id="next-c12"><div class="btn-row"><button class="btn btn-primary" onclick="go('c13')">Next →</button></div></div>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="backAndLog('c11')">← Back</button></div>
+  </div>
+</div>
+
+<!-- C13: Bottom line summary -->
+<div class="card" id="c13">
+  <div class="card-inner">
+    <span class="chip chip-u5">Reading — Part 7 of 7</span>
+    <span class="section-tag">The Bottom Line</span>
+    <div class="summary-box">
+      <p><strong>Copyright</strong> protects original creative works. <strong>Trademark</strong> protects brand identifiers — what makes your business recognizable.</p>
+      <p><strong>Copyright</strong> is automatic when you create. <strong>Trademark</strong> is established through use in business.</p>
+      <p><strong>Copyright</strong> expires eventually. <strong>Trademark</strong> doesn't, as long as you keep using it.</p>
+    </div>
+    <p>Both can be formally registered for stronger legal protection. Neither is automatic in terms of legal enforcement — you have to know your rights and be willing to act on them.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c12')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c14')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C14: MC #5 final reading check -->
+<div class="card" id="c14">
+  <div class="card-inner">
+    <span class="chip chip-mc">Quick Check</span>
+    <div class="rep-note">🔁 Last question before the videos. Almost through Part C.</div>
+    <p class="mc-q">Which statement about trademark is TRUE?</p>
+    <div class="mc-opts">
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c14',this,'trademark-vs-copyright')">Trademarks expire after 70 years, just like copyright</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c14',this,'trademark-vs-copyright')">Trademark registration is required before you can use a mark in business</button>
+      <button class="mc-opt" data-correct="true"  onclick="handleMC('c14',this,'trademark-vs-copyright')">A trademark can last forever, as long as the mark continues to be used in business</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c14',this,'trademark-vs-copyright')">Only registered trademarks have any legal protection</button>
+    </div>
+    <div class="mc-fb" id="fb-c14"></div>
+    <div class="mc-next" id="next-c14"><div class="btn-row"><button class="btn btn-primary" onclick="go('c15')">Next →</button></div></div>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="backAndLog('c13')">← Back</button></div>
+  </div>
+</div>
+
+<!-- C15: Reading done, video time -->
+<div class="card" id="c15">
+  <div class="card-inner">
+    <span class="chip chip-u5">Reading — Done ✓</span>
+    <h2>Reading complete. Two videos now.</h2>
+    <p>You just read the whole copyright and trademark section. Now two short videos in Schoology that go with Unit 5. Watch them back to back.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c14')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c16')">To the videos →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C16: Copyright and Fair Use video -->
+<div class="card" id="c16">
+  <div class="card-inner">
+    <span class="chip chip-video">Unit 5 — Video 1</span>
+    <h2>Copyright and Fair Use</h2>
+    <div class="schoology-box">
+      <div class="path">Schoology → Game Development → Materials → Unit 5 → "Copyright and Fair Use"</div>
+      <div class="label">Watch, then come back.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c15')">← Back</button>
+      <button class="btn btn-primary" onclick="dingAndGo('copyright-fair-use-video','c17')">Watched it →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C17: Trademark Symbols video -->
+<div class="card" id="c17">
+  <div class="card-inner">
+    <span class="chip chip-video">Unit 5 — Video 2</span>
+    <h2>How to Use Trademark Symbols</h2>
+    <div class="schoology-box">
+      <div class="path">Schoology → Game Development → Materials → Unit 5 → "HOW TO USE TRADEMARK SYMBOLS? | Trademark Registration Symbols In USA"</div>
+      <div class="label">Watch, then come back.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c16')">← Back</button>
+      <button class="btn btn-primary" onclick="dingAndGo('trademark-symbols-video','c18')">Watched it →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C18: Bridge to Part D -->
+<div class="card" id="c18">
+  <div class="card-inner">
+    <span class="chip chip-done">Part C — Done ✓</span>
+    <h1>Copyright and trademark — done.</h1>
+    <p>Full reading, five check-in questions, two videos. That's the Unit 5 content section.</p>
+    <p>Part D is the home stretch: one more reading, the Unit 5 exam, and the close. You're close.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c17')">← Back</button>
+      <button class="btn btn-green" onclick="finishPart()">Part C done → Go to Part D</button>
+    </div>
+  </div>
+</div>
+
+</main>
+<button id="pomo-toggle" onclick="togglePomo()">⏱ Timer</button>
+<div id="pomo-panel">
+  <h4>Focus Timer</h4>
+  <div id="pomo-display">25:00</div>
+  <div id="pomo-label">Focus block</div>
+  <div class="pomo-presets">
+    <button class="pomo-preset active-preset" onclick="setPreset(25,5,this)">25/5</button>
+    <button class="pomo-preset" onclick="setPreset(10,2,this)">10/2</button>
+    <button class="pomo-preset" onclick="setPreset(45,10,this)">45/10</button>
+    <button class="pomo-preset" onclick="setPreset(0,0,this)">Custom</button>
+  </div>
+  <div id="custom-inputs" style="display:none;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+    <input id="cf" type="number" min="1" max="90" placeholder="Focus min" style="width:48%;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text);font-size:12px;">
+    <input id="cb" type="number" min="1" max="30" placeholder="Break min" style="width:48%;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text);font-size:12px;">
+    <button onclick="applyCustom()" style="width:100%;margin-top:3px;background:#a87de8;border:none;border-radius:5px;padding:6px;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;cursor:pointer;">Set</button>
+  </div>
+  <div class="pomo-btns"><button class="pomo-btn" id="pomo-start" onclick="startPomo()">Start</button><button class="pomo-btn" id="pomo-reset" onclick="resetPomo()">Reset</button></div>
+</div>
+<button id="calc-toggle" onclick="toggleCalc()">🔢 Calc</button>
+<div id="calc-panel">
+  <div id="calc-display">0</div>
+  <div class="calc-grid">
+    <button class="calc-btn c-clr" onclick="cCC()">C</button><button class="calc-btn c-op" onclick="cCO('±')">±</button><button class="calc-btn c-op" onclick="cCO('%')">%</button><button class="calc-btn c-op" onclick="cCO('÷')">÷</button>
+    <button class="calc-btn c-num" onclick="cCN('7')">7</button><button class="calc-btn c-num" onclick="cCN('8')">8</button><button class="calc-btn c-num" onclick="cCN('9')">9</button><button class="calc-btn c-op" onclick="cCO('×')">×</button>
+    <button class="calc-btn c-num" onclick="cCN('4')">4</button><button class="calc-btn c-num" onclick="cCN('5')">5</button><button class="calc-btn c-num" onclick="cCN('6')">6</button><button class="calc-btn c-op" onclick="cCO('−')">−</button>
+    <button class="calc-btn c-num" onclick="cCN('1')">1</button><button class="calc-btn c-num" onclick="cCN('2')">2</button><button class="calc-btn c-num" onclick="cCN('3')">3</button><button class="calc-btn c-op" onclick="cCO('+')">+</button>
+    <button class="calc-btn c-num c-zero" onclick="cCN('0')">0</button><button class="calc-btn c-num" onclick="cCN('.')">.</button><button class="calc-btn c-eq" onclick="cCE()">=</button>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script>
+emailjs.init("B-4-8kwoZ57cJRsSj");
+const TOTAL=18;
+const ORDER=['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10','c11','c12','c13','c14','c15','c16','c17','c18'];
+let idx=0;
+const SID='session-'+Date.now();
+const T0=Date.now();
+const DB="https://high-desert-socrates-default-rtdb.firebaseio.com";
+const mcDone={};
+function go(id){
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  idx=ORDER.indexOf(id);
+  document.getElementById('progress-text').textContent=`Card ${idx+1} of ${TOTAL}`;
+  document.getElementById('progress-bar').style.width=((idx+1)/TOTAL*100).toFixed(1)+'%';
+  log({event:'card_viewed',card:id});
+}
+function dingAndGo(name,next){log({event:'ding',name});go(next);}
+function backAndLog(t){log({event:'back_pressed',to:t});go(t);}
+function handleMC(cid,btn,term){
+  if(mcDone[cid])return;mcDone[cid]=true;
+  const ok=btn.dataset.correct==='true';
+  document.querySelectorAll(`#${cid} .mc-opt`).forEach(b=>{b.disabled=true;if(b.dataset.correct==='true')b.classList.add('mc-correct');});
+  if(!ok)btn.classList.add('mc-wrong');
+  const fb=document.getElementById('fb-'+cid);
+  fb.textContent=ok?'Correct.':'Not quite — correct answer highlighted.';
+  fb.className='mc-fb '+(ok?'fb-ok':'fb-no');
+  document.getElementById('next-'+cid).style.display='block';
+  log({event:'mc_answered',term,correct:ok});
+}
+function log(data){
+  fetch(`${DB}/students/marick/game-dev/units45/partC/${SID}.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,ts:new Date().toISOString()})}).catch(()=>{});
+}
+function finishPart(){
+  const elapsed=Math.round((Date.now()-T0)/1000);
+  fetch(`${DB}/students/marick/game-dev/units45/meta.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({partC_complete:true,partC_completedAt:new Date().toISOString()})}).catch(()=>{});
+  emailjs.send("service_nm36t4b","template_rakwrep",{student_name:"Marick Bowen",cascade_name:"Units 4&5 Part C",message:`Marick completed Part C (Copyright & Trademark).\nTime: ${Math.round(elapsed/60)} min`,to_email:"KEStudents@proton.me"}).catch(()=>{});
+  window.location.href='marick-units45-d.html';
+}
+function toggleNav(){document.getElementById('nav-panel').classList.toggle('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.nav-float'))document.getElementById('nav-panel').classList.remove('open');});
+let pF=25,pB=5,pS=25*60,pR=false,pI=null,pIsB=false;
+function togglePomo(){document.getElementById('pomo-panel').classList.toggle('open');}
+function setPreset(f,b,btn){document.querySelectorAll('.pomo-preset').forEach(x=>x.classList.remove('active-preset'));btn.classList.add('active-preset');if(f===0){document.getElementById('custom-inputs').style.display='flex';return;}document.getElementById('custom-inputs').style.display='none';pF=f;pB=b;resetPomo();}
+function applyCustom(){const f=parseInt(document.getElementById('cf').value);const b=parseInt(document.getElementById('cb').value);if(f>0)pF=f;if(b>0)pB=b;resetPomo();document.getElementById('custom-inputs').style.display='none';}
+function startPomo(){if(pR){clearInterval(pI);pR=false;document.getElementById('pomo-start').textContent='Start';}else{pR=true;document.getElementById('pomo-start').textContent='Pause';pI=setInterval(()=>{pS--;if(pS<0){pIsB=!pIsB;pS=(pIsB?pB:pF)*60;document.getElementById('pomo-label').textContent=pIsB?'Break':'Focus block';}renderP();},1000);}}
+function resetPomo(){clearInterval(pI);pR=false;pIsB=false;pS=pF*60;document.getElementById('pomo-start').textContent='Start';document.getElementById('pomo-label').textContent='Focus block';renderP();}
+function renderP(){const m=Math.floor(pS/60).toString().padStart(2,'0');const s=(pS%60).toString().padStart(2,'0');document.getElementById('pomo-display').textContent=`${m}:${s}`;}
+let cV='0',cP=null,cO=null,cF=false;
+function toggleCalc(){document.getElementById('calc-panel').classList.toggle('open');}
+function cCD(){document.getElementById('calc-display').textContent=cV;}
+function cCN(n){if(cF||cV==='0'){cV=n;cF=false;}else cV+=n;if(n==='.'&&cV.split('.').length>2)cV=cV.slice(0,-1);cCD();}
+function cCO(op){if(op==='±'){cV=(parseFloat(cV)*-1).toString();cCD();return;}if(op==='%'){cV=(parseFloat(cV)/100).toString();cCD();return;}cP=parseFloat(cV);cO=op;cF=true;}
+function cCE(){if(cP===null||cO===null)return;const c=parseFloat(cV);let r;if(cO==='+')r=cP+c;if(cO==='−')r=cP-c;if(cO==='×')r=cP*c;if(cO==='÷')r=c!==0?cP/c:'Error';cV=r.toString();cP=null;cO=null;cF=true;cCD();}
+function cCC(){cV='0';cP=null;cO=null;cF=false;cCD();}
+log({event:'session_start',student:'Marick Bowen',cascade:'units45-part-c',startedAt:new Date().toISOString()});
+fetch(`${DB}/students/marick/game-dev/units45/meta.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({partC_started:true})}).catch(()=>{});
+document.getElementById('progress-bar').style.width=((1)/TOTAL*100).toFixed(1)+'%';
+</script>
+</body>
+</html>

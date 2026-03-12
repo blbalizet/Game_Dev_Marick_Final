@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marick — Units 4&5 Part A</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1117;--surface:#171b26;--surface2:#1e2433;--border:#2a3045;--accent:#5b8def;--accent2:#7c5cbf;--green:#3ecf8e;--yellow:#f5c542;--red:#e05252;--text:#e8ecf4;--muted:#8892a8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.75;min-height:100vh;}
+#topbar{position:fixed;top:0;left:0;right:0;height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;}
+#topbar .brand{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:var(--accent);}
+#progress-text{font-size:12px;color:var(--muted);}
+#progress-bar-wrap{position:fixed;top:52px;left:0;right:0;height:3px;background:var(--border);z-index:99;}
+#progress-bar{height:3px;background:linear-gradient(90deg,var(--green),var(--accent));width:0%;transition:width .4s ease;}
+main{padding-top:80px;padding-bottom:140px;display:flex;justify-content:center;}
+.card{display:none;width:100%;max-width:620px;padding:0 32px;animation:fadeIn .3s ease;}
+.card.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.card-inner{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;}
+.chip{display:inline-block;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:16px;}
+.chip-u3{background:rgba(62,207,142,.12);color:var(--green);border:1px solid rgba(62,207,142,.25);}
+.chip-u4{background:rgba(91,141,239,.12);color:var(--accent);border:1px solid rgba(91,141,239,.25);}
+.chip-mc{background:rgba(245,197,66,.12);color:var(--yellow);border:1px solid rgba(245,197,66,.25);}
+.chip-video{background:rgba(224,82,82,.12);color:#e88a8a;border:1px solid rgba(224,82,82,.25);}
+.chip-read{background:rgba(124,92,191,.12);color:#a87de8;border:1px solid rgba(124,92,191,.25);}
+.chip-done{background:rgba(62,207,142,.12);color:var(--green);border:1px solid rgba(62,207,142,.25);}
+h1{font-family:'Syne',sans-serif;font-size:23px;font-weight:800;color:var(--text);line-height:1.25;margin-bottom:14px;}
+h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:12px;}
+p{color:#c5cdde;margin-bottom:12px;}
+p:last-of-type{margin-bottom:0;}
+.reading{background:var(--surface2);border-radius:12px;padding:18px 20px;margin:14px 0;border:1px solid var(--border);font-size:13px;color:#c5cdde;line-height:1.85;}
+.reading strong{color:var(--text);}
+.reading em{color:#a8c0e8;font-style:normal;}
+.schoology-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:14px 0;}
+.schoology-box .path{font-family:'Courier New',monospace;font-size:11px;color:var(--accent);margin-bottom:8px;}
+.schoology-box .label{font-size:12px;color:var(--muted);}
+.ext-link{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:rgba(91,141,239,.1);border:1px solid rgba(91,141,239,.3);border-radius:8px;color:var(--accent);font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-decoration:none;margin:10px 0;transition:all .18s;}
+.ext-link:hover{background:rgba(91,141,239,.2);}
+.rep-note{background:rgba(245,197,66,.06);border:1px solid rgba(245,197,66,.18);border-radius:8px;padding:10px 14px;font-size:12px;color:#d4bc80;margin-bottom:12px;}
+.mc-q{font-size:13px;color:var(--muted);margin-bottom:12px;font-style:italic;}
+.mc-opts{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+.mc-opt{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:11px 14px;cursor:pointer;font-size:13px;color:#c5cdde;line-height:1.5;transition:all .15s;text-align:left;font-family:'DM Sans',sans-serif;width:100%;}
+.mc-opt:hover:not(:disabled){border-color:var(--accent);color:var(--text);}
+.mc-opt:disabled{cursor:default;}
+.mc-opt.mc-correct{border-color:var(--green)!important;background:rgba(62,207,142,.07)!important;color:var(--green)!important;}
+.mc-opt.mc-wrong{border-color:var(--red)!important;background:rgba(224,82,82,.07)!important;color:var(--red)!important;}
+.mc-fb{font-size:12px;font-weight:600;min-height:18px;margin-bottom:8px;}
+.fb-ok{color:var(--green);}
+.fb-no{color:var(--yellow);}
+.mc-next{display:none;}
+.btn-row{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .18s;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#4a7de0;transform:translateY(-1px);}
+.btn-green{background:var(--green);color:#0a1a12;}
+.btn-green:hover{background:#35c07f;}
+.btn-ghost{background:var(--surface2);color:var(--muted);border:1px solid var(--border);font-size:12px;padding:8px 14px;}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted);}
+.btn:disabled{opacity:.45;cursor:default;transform:none!important;}
+.nav-float{position:fixed;top:64px;right:16px;z-index:150;}
+.nav-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .18s;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.nav-panel{display:none;position:absolute;top:36px;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;width:200px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.nav-panel.open{display:block;}
+.nav-panel a{display:block;padding:7px 10px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;border-radius:6px;transition:all .12s;}
+.nav-panel a:hover{background:var(--surface2);color:var(--accent);}
+.nav-panel a.current{color:var(--accent);}
+#pomo-toggle{position:fixed;bottom:24px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:8px 14px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;z-index:200;transition:all .2s;}
+#pomo-toggle:hover{border-color:var(--accent);color:var(--accent);}
+#pomo-panel{display:none;position:fixed;bottom:62px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;width:230px;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+#pomo-panel.open{display:block;}
+#pomo-panel h4{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;}
+#pomo-display{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;color:var(--text);text-align:center;margin:8px 0;letter-spacing:-.02em;}
+#pomo-label{text-align:center;font-size:11px;color:var(--muted);margin-bottom:12px;}
+.pomo-presets{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px;}
+.pomo-preset{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 4px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;text-align:center;transition:all .15s;}
+.pomo-preset:hover,.pomo-preset.active-preset{border-color:var(--accent);color:var(--accent);}
+.pomo-btns{display:flex;gap:5px;}
+.pomo-btn{flex:1;padding:7px;border-radius:6px;border:none;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+#pomo-start{background:var(--accent);color:#fff;}
+#pomo-reset{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+#calc-toggle{position:fixed;bottom:24px;left:20px;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:8px 14px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;z-index:200;transition:all .2s;}
+#calc-toggle:hover{border-color:var(--accent);color:var(--accent);}
+#calc-panel{display:none;position:fixed;bottom:62px;left:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;width:210px;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+#calc-panel.open{display:block;}
+#calc-display{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:8px 12px;font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);text-align:right;margin-bottom:8px;min-height:40px;word-break:break-all;}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.calc-btn{padding:9px 4px;border-radius:6px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;transition:all .1s;}
+.c-num{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.c-num:hover{border-color:var(--accent);color:var(--accent);}
+.c-op{background:rgba(91,141,239,.12);color:var(--accent);border:1px solid rgba(91,141,239,.25);}
+.c-eq{background:var(--accent);color:#fff;}
+.c-clr{background:rgba(224,82,82,.12);color:var(--red);border:1px solid rgba(224,82,82,.25);}
+.c-zero{grid-column:span 2;}
+@media(max-width:580px){.card{padding:0 16px;}.card-inner{padding:22px 18px;}}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <span class="brand">UNITS 4&5 — PART A</span>
+  <span id="progress-text">Card 1 of 14</span>
+</div>
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+<div class="nav-float">
+  <button class="nav-btn" onclick="toggleNav()">≡ Parts</button>
+  <div class="nav-panel" id="nav-panel">
+    <a href="marick-units45-index.html">🏠 Index</a>
+    <a href="marick-units45-a.html" class="current">Part A — Unit 3 & 4 Intro</a>
+    <a href="marick-units45-b.html">Part B — Unit 4 Exam</a>
+    <a href="marick-units45-c.html">Part C — Copyright & TM</a>
+    <a href="marick-units45-d.html">Part D — Unit 5 Exam</a>
+  </div>
+</div>
+<main>
+
+<!-- C1: WELCOME -->
+<div class="card active" id="c1">
+  <div class="card-inner">
+    <span class="chip chip-u4">Units 4 & 5 Virgil — Part A</span>
+    <h1>Hey. Let's get through these units.</h1>
+    <p>If you've already done some of this — just hit Next until you find your spot. Nothing will break. You won't have to redo anything.</p>
+    <p>Here's the plan: unit exams are the priority. Most of the reading happens right here. Assignments and extra videos are clearly marked as "gravy" — meaning do them if you've got time after the tests.</p>
+    <p>We're starting with a short Unit 3 loose end, then moving into Unit 4. Let's go.</p>
+    <div class="btn-row"><button class="btn btn-primary" onclick="go('c2')">Let's go →</button></div>
+  </div>
+</div>
+
+<!-- C2: Unit 3 PC Cleaning video -->
+<div class="card" id="c2">
+  <div class="card-inner">
+    <span class="chip chip-u3">Unit 3 — Last thing</span>
+    <h2>How to Clean a DIRTY Gaming PC</h2>
+    <p>One quick video from Unit 3 before we move on. Go find it in Schoology, watch it, then come back and hit the button.</p>
+    <div class="schoology-box">
+      <div class="path">Schoology → Game Development → Materials → Unit 3 Tech Tree → "How to Clean a DIRTY Gaming PC"</div>
+      <div class="label">Watch, then come back here.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c1')">← Back</button>
+      <button class="btn btn-primary" onclick="dingAndGo('unit3-pc-cleaning','c3')">I watched it →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C3: Unit 4 begins -->
+<div class="card" id="c3">
+  <div class="card-inner">
+    <span class="chip chip-u4">Unit 4 — Begins</span>
+    <h1>Unit 4.</h1>
+    <p>Unit 4 is about esports as a career world — not just players, but every job that makes esports run. Shoutcasters, managers, lawyers, camera operators, marketers. All of it.</p>
+    <p>We're going to watch a couple of videos first, then read, then you'll do the quiz and the exam. Let's start with the videos — these are good ones.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c2')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c4')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C4: Shoutcasting videos -->
+<div class="card" id="c4">
+  <div class="card-inner">
+    <span class="chip chip-video">Unit 4 — Videos</span>
+    <h2>Watch both of these before we read.</h2>
+    <p>Two shoutcasting videos. Watch them in order — it'll make the reading land better.</p>
+    <div class="schoology-box">
+      <div class="path">Schoology → Game Development → Materials → Unit 4</div>
+      <div class="label" style="margin-bottom:8px;">① "The Greatest Calls in Sports History"</div>
+      <div class="label">② "The Greatest Shoutcaster Moments in League of Legends History"</div>
+    </div>
+    <p style="margin-top:12px;">Watch both, then come back.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c3')">← Back</button>
+      <button class="btn btn-primary" onclick="dingAndGo('shoutcasting-videos','c5')">Watched both →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C5: Esports careers intro -->
+<div class="card" id="c5">
+  <div class="card-inner">
+    <span class="chip chip-u4">Unit 4 — Careers</span>
+    <h2>Esports is bigger than gaming.</h2>
+    <div class="reading">
+      <p>When people think about careers in esports, they usually picture gamers, game designers, and programmers. That's actually a pretty small slice of it.</p>
+      <p>Think about traditional sports. The players and coaches are visible — but behind every game there are managers, athletic trainers, media specialists, lawyers, camera operators, and dozens of others. All of them are paid to be part of something they're passionate about.</p>
+      <p>Esports works the same way. There are literally hundreds of careers connected to video games — and most of them don't require you to be a pro player. Not even close.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c4')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c6')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C6: Esports is Hiring article -->
+<div class="card" id="c6">
+  <div class="card-inner">
+    <span class="chip chip-read">External Article</span>
+    <h2>Esports is Hiring</h2>
+    <p>Read this article. It's short, and it'll give you concrete examples of the kinds of jobs we're talking about.</p>
+    <a href="https://gamesbeat.com/esports-is-hiring-and-you-dont-need-to-be-a-player/" target="_blank" class="ext-link">Open: Esports is Hiring (GamesBeat) ↗</a>
+    <p style="margin-top:12px;">Read it, then come back. You'll use this for your Portfolio Reflection — but we'll get to that.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c5')">← Back</button>
+      <button class="btn btn-primary" onclick="dingAndGo('esports-hiring-article','c7')">Read it →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C7: Portfolio reflection note -->
+<div class="card" id="c7">
+  <div class="card-inner">
+    <span class="chip chip-u4">Unit 4 — Note</span>
+    <h2>Quick note about your Portfolio Reflection.</h2>
+    <p>After you take the career inventory that's connected to this unit, you'll write down your top three job interests in your Portfolio Reflection — plus any others that caught your attention.</p>
+    <p>We're not doing that right now. We're saving it for after the exams. Just file it away: <em style="color:#a8c0e8;">career inventory → top 3 → Portfolio Reflection.</em></p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c6')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c8')">Got it →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C8: Shoutcasting reading part 1 -->
+<div class="card" id="c8">
+  <div class="card-inner">
+    <span class="chip chip-read">Unit 4 — Reading</span>
+    <h2>Shoutcasting</h2>
+    <div class="reading">
+      <p>Just like other sports, esports have color commentators and play-by-play experts — called <strong>shoutcasters</strong>, or "casters" for short. Their job is to break down and draw attention to what's happening on-screen for viewers. It takes real knowledge of the game and a lot of practice to get good at it.</p>
+      <p>In sports broadcasting, a commentator gives a running commentary of a game in real time, usually during a live broadcast. The commentary is normally a voiceover, with sounds of the action and the crowd also heard in the background. Other common terms: announcer, presenter, sportscaster.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c7')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c9')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C9: Shoutcasting reading part 2 -->
+<div class="card" id="c9">
+  <div class="card-inner">
+    <span class="chip chip-read">Unit 4 — Reading</span>
+    <div class="reading">
+      <p>Game development — and esports more broadly — is a team effort. One of the most common questions people ask is: <em>"How will playing video games in school help students in real life?"</em></p>
+      <p>What non-gamers often miss is the amount of <strong>teamwork, compromise, communication, and problem-solving</strong> that goes into competitive esports — especially team games. The same skills that make someone effective in a team video game are exactly the skills employers look for.</p>
+      <p>If any team member refuses to cooperate in a competitive game, the whole team feels it. That's not just a game mechanic — it's real life with extra steps.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c8')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c10')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C10: MC shoutcasting -->
+<div class="card" id="c10">
+  <div class="card-inner">
+    <span class="chip chip-mc">Quick Check</span>
+    <div class="rep-note">🔁 Three reading cards in. Quick check before the quiz.</div>
+    <p class="mc-q">A "shoutcaster" in esports is...</p>
+    <div class="mc-opts">
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c10',this,'shoutcaster')">A player who streams their gameplay live on Twitch</button>
+      <button class="mc-opt" data-correct="true"  onclick="handleMC('c10',this,'shoutcaster')">A commentator who provides play-by-play and color commentary for esports events</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c10',this,'shoutcaster')">A coach who yells instructions to players during a match</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c10',this,'shoutcaster')">A sound engineer who manages audio at esports events</button>
+    </div>
+    <div class="mc-fb" id="fb-c10"></div>
+    <div class="mc-next" id="next-c10"><div class="btn-row"><button class="btn btn-primary" onclick="go('c11')">Next →</button></div></div>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="backAndLog('c9')">← Back</button></div>
+  </div>
+</div>
+
+<!-- C11: Shoutcasting quiz in Schoology -->
+<div class="card" id="c11">
+  <div class="card-inner">
+    <span class="chip chip-u4">Unit 4 — Quiz</span>
+    <h2>Shoutcasting Quiz</h2>
+    <p>Go take this in Schoology. You just read all of it — you're ready.</p>
+    <div class="schoology-box">
+      <div class="path">Schoology → Game Development → Materials → Unit 4 → Shoutcasting Quiz</div>
+      <div class="label">Take it, then come back and hit the button below.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c10')">← Back</button>
+      <button class="btn btn-primary" onclick="dingAndGo('shoutcasting-quiz','c12')">I'm back →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C12: Team effort reading -->
+<div class="card" id="c12">
+  <div class="card-inner">
+    <span class="chip chip-read">Unit 4 — Reading</span>
+    <h2>Leveling up your game.</h2>
+    <div class="reading">
+      <p>Can esports actually help students get somewhere after high school? Yes — and more concretely than most people realize. Many community colleges, universities, and even the military now offer scholarships specifically for esports. Nearly 200 colleges offer varsity esports scholarships across games like Overwatch, League of Legends, Rocket League, CS:GO, and Hearthstone.</p>
+      <p>Beyond playing, colleges are offering degrees in <strong>Esports Management, Esports Business, and Esports Entrepreneurship</strong>. For students who love gaming but aren't aiming to compete, there are also social gaming clubs and degrees in journalism, game design, sales, operations, and marketing — all connected to the industry.</p>
+      <p>The point: this isn't just playing games. There's a whole industry here, and it's growing.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backAndLog('c11')">← Back</button>
+      <button class="btn btn-primary" onclick="go('c13')">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- C13: MC team/scholarships -->
+<div class="card" id="c13">
+  <div class="card-inner">
+    <span class="chip chip-mc">Quick Check</span>
+    <p class="mc-q">How many colleges currently offer varsity esports scholarships?</p>
+    <div class="mc-opts">
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c13',this,'scholarships')">About 15</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c13',this,'scholarships')">About 50</button>
+      <button class="mc-opt" data-correct="true"  onclick="handleMC('c13',this,'scholarships')">Nearly 200</button>
+      <button class="mc-opt" data-correct="false" onclick="handleMC('c13',this,'scholarships')">Over 1,000</button>
+    </div>
+    <div class="mc-fb" id="fb-c13"></div>
+    <div class="mc-next" id="next-c13"><div class="btn-row"><button class="btn btn-primary" onclick="go('c14')">Next →</button></div></div>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="backAndLog('c12')">← Back</button></div>
+  </div>
+</div>
+
+<!-- C14: Handoff to Part B -->
+<div class="card" id="c14">
+  <div class="card-inner">
+    <span class="chip chip-done">Part A — Done</span>
+    <h1>Part A complete.</h1>
+    <p>You've done the Unit 3 loose end, watched the shoutcasting videos, read the careers content, taken the quiz, and read about scholarships. That's real progress.</p>
+    <p>Part B is the Unit 4 exam. A couple of things before you get there, then you're taking the test.</p>
+    <div class="btn-row" style="margin-top:20px;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <button class="btn btn-ghost" onclick="backAndLog('c13')">← Back</button>
+      <button class="btn btn-green" onclick="finishPart()">Mark Part A done & go to B →</button>
+    </div>
+  </div>
+</div>
+
+</main>
+<button id="pomo-toggle" onclick="togglePomo()">⏱ Timer</button>
+<div id="pomo-panel">
+  <h4>Focus Timer</h4>
+  <div id="pomo-display">25:00</div>
+  <div id="pomo-label">Focus block</div>
+  <div class="pomo-presets">
+    <button class="pomo-preset active-preset" onclick="setPreset(25,5,this)">25/5</button>
+    <button class="pomo-preset" onclick="setPreset(10,2,this)">10/2</button>
+    <button class="pomo-preset" onclick="setPreset(45,10,this)">45/10</button>
+    <button class="pomo-preset" onclick="setPreset(0,0,this)">Custom</button>
+  </div>
+  <div id="custom-inputs" style="display:none;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+    <input id="cf" type="number" min="1" max="90" placeholder="Focus min" style="width:48%;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text);font-size:12px;">
+    <input id="cb" type="number" min="1" max="30" placeholder="Break min" style="width:48%;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text);font-size:12px;">
+    <button onclick="applyCustom()" style="width:100%;margin-top:3px;background:var(--accent);border:none;border-radius:5px;padding:6px;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;cursor:pointer;">Set</button>
+  </div>
+  <div class="pomo-btns"><button class="pomo-btn" id="pomo-start" onclick="startPomo()">Start</button><button class="pomo-btn" id="pomo-reset" onclick="resetPomo()">Reset</button></div>
+</div>
+<button id="calc-toggle" onclick="toggleCalc()">🔢 Calc</button>
+<div id="calc-panel">
+  <div id="calc-display">0</div>
+  <div class="calc-grid">
+    <button class="calc-btn c-clr" onclick="cCC()">C</button><button class="calc-btn c-op" onclick="cCO('±')">±</button><button class="calc-btn c-op" onclick="cCO('%')">%</button><button class="calc-btn c-op" onclick="cCO('÷')">÷</button>
+    <button class="calc-btn c-num" onclick="cCN('7')">7</button><button class="calc-btn c-num" onclick="cCN('8')">8</button><button class="calc-btn c-num" onclick="cCN('9')">9</button><button class="calc-btn c-op" onclick="cCO('×')">×</button>
+    <button class="calc-btn c-num" onclick="cCN('4')">4</button><button class="calc-btn c-num" onclick="cCN('5')">5</button><button class="calc-btn c-num" onclick="cCN('6')">6</button><button class="calc-btn c-op" onclick="cCO('−')">−</button>
+    <button class="calc-btn c-num" onclick="cCN('1')">1</button><button class="calc-btn c-num" onclick="cCN('2')">2</button><button class="calc-btn c-num" onclick="cCN('3')">3</button><button class="calc-btn c-op" onclick="cCO('+')">+</button>
+    <button class="calc-btn c-num c-zero" onclick="cCN('0')">0</button><button class="calc-btn c-num" onclick="cCN('.')">.</button><button class="calc-btn c-eq" onclick="cCE()">=</button>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script>
+emailjs.init("B-4-8kwoZ57cJRsSj");
+const TOTAL=14;
+const ORDER=['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10','c11','c12','c13','c14'];
+let idx=0;
+const SID='session-'+Date.now();
+const T0=Date.now();
+const DB="https://high-desert-socrates-default-rtdb.firebaseio.com";
+const mcDone={};
+
+function go(id){
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  idx=ORDER.indexOf(id);
+  document.getElementById('progress-text').textContent=`Card ${idx+1} of ${TOTAL}`;
+  document.getElementById('progress-bar').style.width=((idx+1)/TOTAL*100).toFixed(1)+'%';
+  log({event:'card_viewed',card:id});
+}
+function dingAndGo(name,next){log({event:'ding',name});go(next);}
+function backAndLog(t){log({event:'back_pressed',to:t});go(t);}
+function handleMC(cid,btn,term){
+  if(mcDone[cid])return;mcDone[cid]=true;
+  const ok=btn.dataset.correct==='true';
+  document.querySelectorAll(`#${cid} .mc-opt`).forEach(b=>{b.disabled=true;if(b.dataset.correct==='true')b.classList.add('mc-correct');});
+  if(!ok)btn.classList.add('mc-wrong');
+  const fb=document.getElementById('fb-'+cid);
+  fb.textContent=ok?'Correct.':'Not quite — correct answer highlighted above.';
+  fb.className='mc-fb '+(ok?'fb-ok':'fb-no');
+  document.getElementById('next-'+cid).style.display='block';
+  log({event:'mc_answered',term,correct:ok});
+}
+function log(data){
+  fetch(`${DB}/students/marick/game-dev/units45/partA/${SID}.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,ts:new Date().toISOString()})}).catch(()=>{});
+}
+function finishPart(){
+  const elapsed=Math.round((Date.now()-T0)/1000);
+  fetch(`${DB}/students/marick/game-dev/units45/meta.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({partA_complete:true,partA_completedAt:new Date().toISOString()})}).catch(()=>{});
+  emailjs.send("service_nm36t4b","template_rakwrep",{student_name:"Marick Bowen",cascade_name:"Units 4&5 Part A",message:`Marick completed Part A.\nTime: ${Math.round(elapsed/60)} min`,to_email:"KEStudents@proton.me"}).catch(()=>{});
+  window.location.href='marick-units45-b.html';
+}
+function toggleNav(){document.getElementById('nav-panel').classList.toggle('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.nav-float'))document.getElementById('nav-panel').classList.remove('open');});
+// POMODORO
+let pF=25,pB=5,pS=25*60,pR=false,pI=null,pIsB=false;
+function togglePomo(){document.getElementById('pomo-panel').classList.toggle('open');}
+function setPreset(f,b,btn){document.querySelectorAll('.pomo-preset').forEach(x=>x.classList.remove('active-preset'));btn.classList.add('active-preset');if(f===0){document.getElementById('custom-inputs').style.display='flex';return;}document.getElementById('custom-inputs').style.display='none';pF=f;pB=b;resetPomo();}
+function applyCustom(){const f=parseInt(document.getElementById('cf').value);const b=parseInt(document.getElementById('cb').value);if(f>0)pF=f;if(b>0)pB=b;resetPomo();document.getElementById('custom-inputs').style.display='none';}
+function startPomo(){if(pR){clearInterval(pI);pR=false;document.getElementById('pomo-start').textContent='Start';}else{pR=true;document.getElementById('pomo-start').textContent='Pause';pI=setInterval(()=>{pS--;if(pS<0){pIsB=!pIsB;pS=(pIsB?pB:pF)*60;document.getElementById('pomo-label').textContent=pIsB?'Break':'Focus block';}renderP();},1000);}}
+function resetPomo(){clearInterval(pI);pR=false;pIsB=false;pS=pF*60;document.getElementById('pomo-start').textContent='Start';document.getElementById('pomo-label').textContent='Focus block';renderP();}
+function renderP(){const m=Math.floor(pS/60).toString().padStart(2,'0');const s=(pS%60).toString().padStart(2,'0');document.getElementById('pomo-display').textContent=`${m}:${s}`;}
+// CALCULATOR
+let cV='0',cP=null,cO=null,cF=false;
+function toggleCalc(){document.getElementById('calc-panel').classList.toggle('open');}
+function cCD(){document.getElementById('calc-display').textContent=cV;}
+function cCN(n){if(cF||cV==='0'){cV=n;cF=false;}else cV+=n;if(n==='.'&&cV.split('.').length>2)cV=cV.slice(0,-1);cCD();}
+function cCO(op){if(op==='±'){cV=(parseFloat(cV)*-1).toString();cCD();return;}if(op==='%'){cV=(parseFloat(cV)/100).toString();cCD();return;}cP=parseFloat(cV);cO=op;cF=true;}
+function cCE(){if(cP===null||cO===null)return;const c=parseFloat(cV);let r;if(cO==='+')r=cP+c;if(cO==='−')r=cP-c;if(cO==='×')r=cP*c;if(cO==='÷')r=c!==0?cP/c:'Error';cV=r.toString();cP=null;cO=null;cF=true;cCD();}
+function cCC(){cV='0';cP=null;cO=null;cF=false;cCD();}
+// INIT
+log({event:'session_start',student:'Marick Bowen',cascade:'units45-part-a',startedAt:new Date().toISOString()});
+fetch(`${DB}/students/marick/game-dev/units45/meta.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({partA_started:true})}).catch(()=>{});
+document.getElementById('progress-bar').style.width=((1)/TOTAL*100).toFixed(1)+'%';
+</script>
+</body>
+</html>
